@@ -1,0 +1,58 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: main-ingress
+  annotations:
+    # This tells Kubernetes to use the NGINX Ingress Controller
+    kubernetes.io/ingress.class: nginx
+    # Optional: if you want to use cert-manager for automatic SSL/HTTPS
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  rules:
+    # Route for Keycloak (e.g., auth.yourdomain.com)
+    - host: auth.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
+
+    # Route for Gitea (e.g., git.yourdomain.com)
+    - host: git.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gitea
+                port:
+                  number: 3000
+
+    # Route for Mattermost (e.g., chat.yourdomain.com)
+    - host: chat.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mattermost
+                port:
+                  number: 8065
+
+    # Route for Focalboard (e.g., boards.yourdomain.com)
+    - host: boards.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: focalboard
+                port:
+                  number: 8000

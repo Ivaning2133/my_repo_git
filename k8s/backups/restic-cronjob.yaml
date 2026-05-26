@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: restic-backup
+spec:
+  schedule: "0 2 * * *" # Run at 2 AM every day
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: restic
+            image: restic/restic:latest
+            command:
+            - /bin/sh
+            - -c
+            - |
+              restic init || true
+              restic backup /backup-data
+            env:
+            - name: RESTIC_REPOSITORY
+              value: "s3:s3.amazonaws.com/your-bucket-name/backup"
+            - name: AWS_ACCESS_KEY_ID
+              value: "your-access-key"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "your-secret-key"
+            - name: RESTIC_PASSWORD
+              value: "restic-repo-password"
+            volumeMounts:
+            - name: gitea-data
+              mountPath: /backup-data/gitea
+              readOnly: true
+            - name: mattermost-data
+              mountPath: /backup-data/mattermost
+              readOnly: true
+          restartPolicy: OnFailure
+          volumes:
+          - name: gitea-data
+            persistentVolumeClaim:
+              claimName: gitea-data-pvc
+          - name: mattermost-data
+            persistentVolumeClaim:
+              claimName: mattermost-data-pvc
